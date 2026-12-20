@@ -116,9 +116,7 @@ grep -q 'firewall_mod' "$CRASHDIR/configs/ShellClash.cfg" 2>/dev/null || {
 #设置语言
 [ -n "$language" ] && echo "$language" > "$CRASHDIR/configs/i18n.cfg"
 #设置环境变量
-[ -w /opt/etc/profile ] && [ "$systype" = "Padavan" ] && profile=/opt/etc/profile
-[ -w /jffs/configs/profile.add ] && profile=/jffs/configs/profile.add
-[ -z "$profile" ] && profile=/etc/profile
+select_profile
 if [ -n "$profile" ]; then
     set_profile "$profile"
     #适配zsh环境变量
@@ -197,6 +195,7 @@ mkdir -p "$CRASHDIR"/jsons
 mkdir -p "$CRASHDIR"/tools
 mkdir -p "$CRASHDIR"/task
 mkdir -p "$CRASHDIR"/ruleset
+[ ! -f "$CRASHDIR"/configs/custom_rules.cfg ] && [ -f "$CRASHDIR"/custom_rules.cfg ] && cp -f "$CRASHDIR"/custom_rules.cfg "$CRASHDIR"/configs/custom_rules.cfg
 for file in config.yaml.bak user.yaml proxies.yaml proxy-groups.yaml rules.yaml others.yaml; do
     mv -f "$CRASHDIR"/"$file" "$CRASHDIR"/yamls/"$file" 2>/dev/null
 done

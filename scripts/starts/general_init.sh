@@ -8,6 +8,9 @@ profile=/etc/profile
 . "$CRASHDIR"/libs/set_profile.sh
 . "$CRASHDIR"/libs/set_cron.sh
 . "$CRASHDIR"/configs/ShellCrash.cfg
+command -v bash >/dev/null 2>&1 && shtype=bash
+[ -x /bin/ash ] && shtype=ash
+[ -z "$shtype" ] && shtype=sh
 #padavan和华硕环境变量目录设置
 if [ -d "/etc/storage/clash" -o -d "/etc/storage/ShellCrash" ]; then
     i=1
@@ -19,7 +22,7 @@ if [ -d "/etc/storage/clash" -o -d "/etc/storage/ShellCrash" ]; then
     sed -i '' "$profile"                        #将软链接转化为一般文件
 elif [ -d "/jffs" ]; then
     sleep 60
-    [ -w "$profile" ] || profile=$(cat /etc/profile | grep -oE '\-f.*jffs.*profile' | awk '{print $2}')
+    select_profile
 fi
 #写入环境变量
 set_profile "$profile"

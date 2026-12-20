@@ -50,8 +50,10 @@ EOF
 catpac() { #生成pac文件
     #获取本机host地址
     [ -n "$host" ] && host_pac=$host
-    [ -z "$host_pac" ] && host_pac=$(ubus call network.interface.lan status 2>&1 | grep \"address\" | grep -oE '[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}')
-    [ -z "$host_pac" ] && host_pac=$(ip a 2>&1 | grep -w 'inet' | grep 'global' | grep -E ' 1(92|0|72)\.' | sed 's/.*inet.//g' | sed 's/\/[0-9][0-9].*$//g' | head -n 1)
+    if [ -z "$host_pac" ]; then
+        . "$CRASHDIR"/libs/get_host.sh && get_host
+        host_pac=$host
+    fi
     cat >"$TMPDIR"/shellcrash_pac <<EOF
 function FindProxyForURL(url, host) {
     if (
@@ -105,7 +107,9 @@ if echo "$crashcore" | grep -q 'singbox'; then
     . "$CRASHDIR"/starts/singbox_check.sh && singbox_check
     [ -d "$TMPDIR"/jsons ] && rm -rf "$TMPDIR"/jsons/* || mkdir -p "$TMPDIR"/jsons #准备目录
     if [ "$disoverride" != "1" ];then
+        [ -f "$CRASHDIR"/starts/singbox_custom_rules.sh ] && . "$CRASHDIR"/starts/singbox_custom_rules.sh && custom_rules_prepare
         . "$CRASHDIR"/starts/singbox_modify.sh && modify_json
+        [ -f "$CRASHDIR"/starts/singbox_custom_rules.sh ] && . "$CRASHDIR"/starts/singbox_custom_rules.sh && custom_rules_inject
     else
         ln -sf "$core_config" "$TMPDIR"/jsons/config.json
     fi

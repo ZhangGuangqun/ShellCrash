@@ -889,6 +889,7 @@ getdb() {
         fi
 
         #修改默认host和端口
+        . "$CRASHDIR"/libs/get_host.sh && get_host
         if [ "$db_type" = "clashdb" -o "$db_type" = "meta_db" -o "$db_type" = "zashboard" ]; then
             sed -i "s/127.0.0.1/${host}/g" "$dbdir"/assets/*.js
             sed -i "s/9090/${db_port}/g" "$dbdir"/assets/*.js

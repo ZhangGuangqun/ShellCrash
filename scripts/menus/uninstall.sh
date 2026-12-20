@@ -40,16 +40,19 @@ uninstall() {
         fi
 
         # 移除其他内容
-        sed -i "/alias $my_alias=*/"d /etc/profile 2>/dev/null
-        sed -i '/alias crash=*/'d /etc/profile 2>/dev/null
-        sed -i '/export CRASHDIR=*/'d /etc/profile 2>/dev/null
-        sed -i '/export crashdir=*/'d /etc/profile 2>/dev/null
+        for profile in /etc/profile /etc_ro/profile /jffs/etc/profile /jffs/configs/profile.add /opt/etc/profile; do
+            [ -f "$profile" ] || continue
+            sed -i "/alias $my_alias=*/"d "$profile" 2>/dev/null
+            sed -i '/alias crash=*/'d "$profile" 2>/dev/null
+            sed -i '/export CRASHDIR=*/'d "$profile" 2>/dev/null
+            sed -i '/export crashdir=*/'d "$profile" 2>/dev/null
+            sed -i '/all_proxy/'d "$profile" 2>/dev/null
+            sed -i '/ALL_PROXY/'d "$profile" 2>/dev/null
+        done
         [ -w ~/.zshrc ] && {
             sed -i "/alias $my_alias=*/"d ~/.zshrc 2>/dev/null
             sed -i '/export CRASHDIR=*/'d ~/.zshrc 2>/dev/null
         }
-        sed -i '/all_proxy/'d /etc/profile 2>/dev/null
-        sed -i '/ALL_PROXY/'d /etc/profile 2>/dev/null
         sed -i "/$UNINSTALL_SSH_MARK/d" /etc/firewall.user 2>/dev/null
         sed -i "/$UNINSTALL_CRON_INIT/d" /etc/storage/started_script.sh 2>/dev/null
         sed -i "/$UNINSTALL_CRON_INIT/d" /jffs/.asusrouter 2>/dev/null

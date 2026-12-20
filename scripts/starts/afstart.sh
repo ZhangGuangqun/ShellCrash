@@ -42,6 +42,7 @@ if [ -n "$test" -o -n "$(pidof CrashCore)" ]; then
 	[ -s "$TASKCFGDIR"/running ] && cat "$TASKCFGDIR"/running >>"$TMPDIR"/cron_tmp
 	[ "$bot_tg_service" = ON ] && echo "* * * * * /bin/sh $CRASHDIR/starts/start_legacy_wd.sh bot_tg #ShellCrash-TG_BOT守护进程" >>"$TMPDIR"/cron_tmp
 	[ "$start_old" = ON ] && echo "* * * * * /bin/sh $CRASHDIR/starts/start_legacy_wd.sh shellcrash #ShellCrash保守模式守护进程" >>"$TMPDIR"/cron_tmp
+	[ "$systype" = "asusrouter" ] && [ "$firewall_mod" != "nftables" ] && echo "* * * * * /bin/sh $CRASHDIR/starts/wan_fw_restore.sh #WAN恢复后检查ShellCrash防火墙" >>"$TMPDIR"/cron_tmp
 	awk '!x[$0]++' "$TMPDIR"/cron_tmp >"$TMPDIR"/cron_tmp2 #删除重复行
 	cronadd "$TMPDIR"/cron_tmp2
 	rm -f "$TMPDIR"/cron_tmp "$TMPDIR"/cron_tmp2
